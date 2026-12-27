@@ -48,12 +48,12 @@ function gemSvg(stage, raw = stage.days === 0) {
 /* First screen: the sentences are read on their own, as in the app. No speech is recognised here. */
 const line = $('#line'), hero = $('.hero'), flood = $('.flood'), heroGem = $('.heroGem');
 const order = [4, 6, 1, 7, 2, 3, 5].map(i => stages[i]);
-// Each fits the same three lines on a phone, so the page below never moves.
+// Always two lines on a phone, broken at \n, so the page below never moves.
 const goals = {
-  '시험': '나는 이번 시험에 꼭 합격한다',
-  '취업': '나는 올해 꼭 취업에 성공한다',
-  '자신감': '나는 떨려도 당당하게 말한다',
-  '건강': '나는 반드시 다이어트에 성공한다',
+  '시험': '나는 이번 시험에\n꼭 합격한다',
+  '취업': '나는 올해 꼭\n취업에 성공한다',
+  '자신감': '나는 떨려도\n당당하게 말한다',
+  '건강': '나는 반드시\n다이어트에 성공한다',
 };
 let sentences = Object.values(goals);
 let at = 0, said = 0, turnNo = 0, run = 0, playing = !still.matches, heroSeen = true, sentence = sentences[0];
@@ -69,11 +69,12 @@ function paint(stage) {
 }
 function showLine() {
   line.textContent = '';
-  line.className = 'line' + (sentence.length > 20 ? ' long' : sentence.length > 10 ? ' mid' : '');
+  line.className = 'line' + (sentence.length > 20 ? ' long' : sentence.length > 10 ? ' mid' : '') + (sentence.includes('\n') ? ' goal' : '');
   const hidden = document.createElement('span');
   hidden.setAttribute('aria-hidden', 'true');
-  sentence.split(/\s+/).forEach((word, i) => {
-    if (i) hidden.append(' ');
+  sentence.split(/( |\n)/).forEach(word => {
+    if (word === ' ') { hidden.append(' '); return; }
+    if (word === '\n') { hidden.append(' ', Object.assign(document.createElement('br'), {className: 'narrow'})); return; }
     const w = document.createElement('span');
     w.style.whiteSpace = 'nowrap';
     for (const c of word) { const l = document.createElement('i'); l.textContent = c; w.append(l); }
@@ -211,10 +212,11 @@ showDays();
 /* Gem box */
 const canvas = $('#canvas'), ctx = canvas.getContext('2d');
 const {Engine, Bodies, Body, Composite, Constraint, Query, Vertices} = Matter;
-const radii = [16, 17, 20, 24, 27, 31, 35, 39, 43, 47];
+const radii = [14, 19, 22, 26, 30, 34, 39, 43, 47, 52];
 const engine = Engine.create({enableSleeping: true});
-let days = 202, gems = {5: 1, 4: 1}, W = 0, H = 0, walls = [], pieces = [], grab = null, running = false, seen = false;
-const rawCount = () => pieces.filter(p => p.stage === 0).length;
+// 745 days: four gems already made, and 40 raw stones worth 30 + 7 + 3 days.
+const kept = [7, 6, 5, 4], made = [3, 2, 1], raw = Array(40).fill(0);
+let swapped = false, W = 0, H = 0, walls = [], pieces = [], grab = null, running = false, seen = false;
 
 function polygon(points, fill, alpha = 1) {
   ctx.globalAlpha = alpha;
@@ -266,11 +268,8 @@ function drop(stage, y = -40) {
   Composite.add(engine.world, p);
 }
 function showBox() {
-  $('#caseDays').textContent = days;
-  const held = [0, ...Object.keys(gems)].map(Number).sort((a, b) => b - a).map(i => [i, i ? gems[i] : rawCount()]).filter(([, n]) => n);
+  const held = stages.map((_, i) => [i, pieces.filter(p => p.stage === i).length]).filter(([, n]) => n).reverse();
   $('#held').innerHTML = held.map(([i, n]) => `<span>${gemSvg(stages[i])}${n}</span>`).join('');
-  $('#swap').disabled = rawCount() < 3;
-  $('#add').disabled = rawCount() >= 60;
 }
 function size() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -286,31 +285,26 @@ function size() {
   wake();
 }
 size();
-// The large gems fall first and the 42 raw stones settle around them.
-drop(5, -40); drop(4, -110);
-for (let i = 0; i < 42; i++) drop(0, -160 - i * 14);
+// The large gems fall first and the raw stones settle around them.
+kept.forEach((stage, i) => drop(stage, -50 - i * 80));
+raw.forEach((stage, i) => drop(stage, -380 - i * 14));
 showBox();
 const boxSize = new ResizeObserver(size);
 boxSize.observe(canvas);
 const boxView = new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; wake(); } }, {threshold: .15});
 boxView.observe(canvas);
 
-$('#add').addEventListener('click', () => {
-  days++;
-  drop(0);
-  $('#boxNote').textContent = '원석 하나가 생겼어요.';
-  showBox(); wake();
-});
+// One tap turns every raw stone into the gems its days are worth, and the next tap turns them back.
 $('#swap').addEventListener('click', () => {
-  const have = rawCount();
-  const i = stages.findLastIndex(s => s.days && s.days <= have);
-  if (i < 1) return;
-  const used = pieces.filter(p => p.stage === 0).slice(0, stages[i].days);
-  Composite.remove(engine.world, used);
-  pieces = pieces.filter(p => !used.includes(p));
-  gems[i] = (gems[i] ?? 0) + 1;
-  drop(i);
-  $('#boxNote').textContent = `원석 ${stages[i].days}개가 ${stages[i].name} 1개가 되었어요.`;
+  release();
+  swapped = !swapped;
+  const [from, to] = swapped ? [raw, made] : [made, raw];
+  const gone = from.map(stage => pieces.findLast(p => p.stage === stage && !p.gone && (p.gone = true)));
+  Composite.remove(engine.world, gone);
+  pieces = pieces.filter(p => !p.gone);
+  to.forEach((stage, i) => drop(stage, -40 - i * (swapped ? 70 : 14)));
+  $('#swap').textContent = swapped ? '원석으로 되돌리기' : '보석으로 바꾸기';
+  $('#boxNote').textContent = swapped ? `원석 ${raw.length}개가 보석 ${made.length}개로 바뀌었어요.` : `보석 ${made.length}개가 다시 원석 ${raw.length}개가 되었어요.`;
   showBox(); wake();
 });
 const point = e => { const r = canvas.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
