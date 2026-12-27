@@ -32,17 +32,19 @@
   <div class="heroGem" aria-hidden="true"></div>
   <div class="heroText">
     <h1>내 목소리로 직접 만들어가는 나</h1>
-    <p id="line" class="line">나는 반드시 다이어트에 성공한다</p>
-    <p class="demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 9v3a3 3 0 0 0 5 2.2M15 10.5V5a3 3 0 0 0-5.8-1M5.5 11.5a6.5 6.5 0 0 0 11 4.7M18.5 11.5a6.5 6.5 0 0 1-.4 2.2M12 18v3M3 3l18 18"/></svg>눌러 보는 체험이에요. 소리 내지 않아도 돼요.</p>
-    <div class="say">
-      <button id="speak" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>세 번 눌러 보세요</span></button>
-      <span class="checks" aria-hidden="true"><i></i><i></i><i></i></span>
+    <p id="line" class="line">나는 이번 시험에 꼭 합격한다</p>
+    <div class="say" aria-hidden="true">
+      <span class="checks"><i></i><i></i><i></i></span>
+      <span>앱에서 소리 내어 읽는 모습이에요</span>
     </div>
-    <p id="heard" role="status"></p>
+    <div class="goals" role="group" aria-label="이루고 싶은 목표"></div>
+    <div class="acts">
+      <a class="btn" href="https://apps.apple.com/kr/app/solidify/id6849424621">App Store에서 받기</a>
+      <button id="pause" type="button" aria-label="움직임 멈추기"><i></i></button>
+    </div>
   </div>
   <div class="heroFoot">
     <p>앱에서는 문장을 소리 내어 읽으면 Solidify가 횟수를 세고 기록해요.<br><span class="small">무료, iPhone용, iOS 17.0 이상</span></p>
-    <a class="btn" href="https://apps.apple.com/kr/app/solidify/id6849424621">App Store에서 받기</a>
   </div>
 </section>
 
@@ -53,7 +55,7 @@
       <p>친구에게는 못 할 말을 나에게는 쉽게 해요.</p>
     </div>
     <div>
-      <p class="tapHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>해 본 말을 눌러 바꿔 보세요</p>
+      <p class="hint">이 말, 이렇게 바꿔 보면 어때요?</p>
       <ul class="turns"></ul>
     </div>
   </div>
@@ -109,7 +111,7 @@
       <label for="mine">나의 문장</label>
       <textarea id="mine" rows="2" maxlength="40" placeholder="나는 …">나는 오늘도 한 걸음 나아간다</textarea>
       <p class="small"><span id="count"></span>/40</p>
-      <button id="use" class="btn" type="button">이 문장으로 체험하기</button>
+      <button id="use" class="btn" type="button">내 문장으로 보기</button>
     </div>
     <div>
       <div class="tabs" role="group" aria-label="문장 주제"></div>

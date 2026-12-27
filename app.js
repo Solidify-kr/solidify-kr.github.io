@@ -45,10 +45,18 @@ function gemSvg(stage, raw = stage.days === 0) {
     + `<polygon points="${pts(inn)}" ${shade(top)}/></svg>`;
 }
 
-/* First screen: each press shows the sentence being read once. No speech is recognised here. */
-const line = $('#line'), speak = $('#speak'), hero = $('.hero'), flood = $('.flood'), heroGem = $('.heroGem');
+/* First screen: the sentences are read on their own, as in the app. No speech is recognised here. */
+const line = $('#line'), hero = $('.hero'), flood = $('.flood'), heroGem = $('.heroGem');
 const order = [4, 6, 1, 7, 2, 3, 5].map(i => stages[i]);
-let at = 0, said = 0, busy = false, sentence = '나는 반드시 다이어트에 성공한다';
+// Each fits the same three lines on a phone, so the page below never moves.
+const goals = {
+  '시험': '나는 이번 시험에 꼭 합격한다',
+  '취업': '나는 올해 꼭 취업에 성공한다',
+  '자신감': '나는 떨려도 당당하게 말한다',
+  '건강': '나는 반드시 다이어트에 성공한다',
+};
+let sentences = Object.values(goals);
+let at = 0, said = 0, turnNo = 0, run = 0, playing = !still.matches, heroSeen = true, sentence = sentences[0];
 
 function drawHeroGem() {
   // Each facet has its own colour, so that they can turn into the next gem one by one.
@@ -75,53 +83,70 @@ function showLine() {
   spoken.className = 'sr';
   spoken.textContent = sentence;
   line.append(spoken, hidden);
+  $$('.goals button').forEach(b => b.setAttribute('aria-pressed', goals[b.textContent] === sentence));
 }
 const reset = () => { said = 0; $$('.checks i').forEach(c => c.className = ''); drawHeroGem(); };
 
-async function sayOnce() {
-  if (busy) return;
-  busy = true;
-  speak.setAttribute('aria-busy', 'true');
-  const next = order[(at + 1) % order.length];
-  const letters = [...line.querySelectorAll('i')];
-  const bases = [...heroGem.querySelectorAll('.base')];
-  const from = said * 3, to = from + 3;
-  line.classList.add('on');
-  const step = still.matches ? 0 : Math.min(95, 1300 / letters.length);
-  for (let i = 0; i < letters.length; i++) {
-    letters[i - 1]?.classList.remove('top');
-    letters[i].classList.add('said', 'top');
-    const lit = from + Math.ceil((i + 1) / letters.length * (to - from));
-    for (let b = from; b < lit; b++) bases[b === 8 ? 8 : (b + 3) % 8].style.fill = next.color;
-    if (step) await wait(step);
-  }
+// Waits while the first screen is paused or out of sight. False once another run has begun.
+async function pace(ms, mine) {
+  await wait(ms);
+  while (mine === run && (!playing || !heroSeen || document.hidden)) await wait(200);
+  return mine === run;
+}
+async function play() {
+  const mine = ++run;
+  flood.classList.remove('go');
+  heroGem.classList.remove('pop');
   line.classList.remove('on');
-  letters.forEach(l => l.className = '');
-  $$('.checks i')[said].className = 'done';
-  said++;
-  if (said < 3) {
-    $('#heard').textContent = `${said}번 채웠어요. ${3 - said}번 더 눌러 보세요.`;
-    $('#speak span').textContent = '한 번 더 누르기';
-  } else {
+  showLine();
+  reset();
+  while (await pace(1100, mine)) {
+    const next = order[(at + 1) % order.length];
+    const letters = [...line.querySelectorAll('i')];
+    const bases = [...heroGem.querySelectorAll('.base')];
+    const step = Math.min(110, 1700 / letters.length);
+    for (said = 0; said < 3; said++) {
+      const from = said * 3;
+      line.classList.add('on');
+      for (let i = 0; i < letters.length; i++) {
+        letters[i - 1]?.classList.remove('top');
+        letters[i].classList.add('said', 'top');
+        const lit = from + Math.ceil((i + 1) / letters.length * 3);
+        for (let b = from; b < lit; b++) bases[b === 8 ? 8 : (b + 3) % 8].style.fill = next.color;
+        if (!await pace(step, mine)) return;
+      }
+      line.classList.remove('on');
+      letters.forEach(l => l.className = '');
+      $$('.checks i')[said].className = 'done';
+      if (!await pace(550, mine)) return;
+    }
     heroGem.classList.add('pop');
-    await wait(still.matches ? 0 : 350);
     flood.style.setProperty('--to', next.color);
     flood.classList.add('go');
-    await wait(still.matches ? 0 : 600);
+    if (!await pace(900, mine)) return;
     at = (at + 1) % order.length;
     paint(next);
     flood.classList.remove('go');
     heroGem.classList.remove('pop');
+    sentence = sentences[++turnNo % sentences.length];
+    showLine();
     reset();
-    $('#heard').textContent = '새 보석이 됐어요. 앱에서는 버튼 대신 내 목소리로 채워요.';
-    $('#speak span').textContent = '다시 체험하기';
   }
-  speak.removeAttribute('aria-busy');
-  busy = false;
 }
-speak.addEventListener('click', sayOnce);
-showLine();
-drawHeroGem();
+// The goals take turns until one is chosen; after that only the chosen one is read.
+const readOnly = text => { sentence = text; sentences = [text]; setPlaying(!still.matches); play(); };
+$('.goals').innerHTML = Object.keys(goals).map(g => `<button type="button">${g}</button>`).join('');
+$('.goals').addEventListener('click', e => { const b = e.target.closest('button'); if (b) readOnly(goals[b.textContent]); });
+const pause = $('#pause');
+const setPlaying = on => {
+  playing = on;
+  pause.classList.toggle('off', !on);
+  pause.setAttribute('aria-label', on ? '움직임 멈추기' : '움직임 보기');
+};
+pause.addEventListener('click', () => setPlaying(!playing));
+new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; }).observe(hero);
+setPlaying(playing);
+play();
 
 /* Sentences, from src/content/suggestions.ts in the app */
 const topics = {
@@ -147,14 +172,9 @@ $('.picks').addEventListener('click', e => { const b = e.target.closest('button'
 mine.addEventListener('input', count);
 mine.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) e.preventDefault(); });
 $('#use').addEventListener('click', () => {
-  if (busy) return;
-  sentence = mine.value.trim().replace(/\s+/g, ' ');
-  showLine();
-  reset();
-  $('#heard').textContent = '';
-  $('#speak span').textContent = '세 번 눌러 보세요';
+  readOnly(mine.value.trim().replace(/\s+/g, ' '));
   scrollTo({top: 0});
-  speak.focus({preventScroll: true});
+  pause.focus({preventScroll: true});
 });
 showTopic('습관');
 count();
@@ -311,21 +331,24 @@ canvas.addEventListener('pointermove', e => {
 const release = () => { if (grab) { Composite.remove(engine.world, grab); grab = null; wake(); } };
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, release);
 
-/* Why: each harsh line can be turned into a kinder one */
+/* Why: once in view, the harsh lines turn into kinder ones one by one */
 $('.turns').innerHTML = [
   ['나는 왜 맨날 이럴까', '나는 조금씩 나아지고 있다', '#6CC5FA'],
   ['어차피 또 못 할 거야', '나는 일단 한번 해 본다', '#FFA51F'],
   ['내가 뭘 할 수 있겠어', '나는 할 수 있는 일부터 한다', '#B5E02E'],
   ['오늘도 망했다', '나는 지금 다시 시작한다', '#FF8FC4'],
-].map(([harsh, kind, c]) => `<li><button type="button" aria-pressed="false" style="--c:${c}"><span>${harsh}</span><span aria-hidden="true">${kind}</span></button></li>`).join('');
-$('.turns').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const on = b.getAttribute('aria-pressed') !== 'true';
-  b.setAttribute('aria-pressed', on);
-  b.children[0].ariaHidden = on ? 'true' : null;
-  b.children[1].ariaHidden = on ? null : 'true';
-});
+].map(([harsh, kind, c]) => `<li style="--c:${c}"><span>${harsh}</span><span>${kind}</span></li>`).join('');
+// They go back once out of sight, so that they turn again on the next visit.
+let turning = [];
+new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting) {
+    turning.forEach(clearTimeout);
+    turning = [];
+    $$('.turns li').forEach(li => li.classList.remove('turned'));
+  } else if (e.intersectionRatio >= .6 && !turning.length) {
+    turning = $$('.turns li').map((li, i) => setTimeout(() => li.classList.add('turned'), still.matches ? 0 : 1000 + i * 1200));
+  }
+}, {threshold: [0, .6]}).observe($('.turns'));
 // The bars and the four ways of reading start to move once they are in view.
 for (const list of $$('.scores, .ways')) {
   list.classList.add('wait');
