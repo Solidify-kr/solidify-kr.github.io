@@ -2,20 +2,23 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion:reduce)');
+// The same script serves index.html (Korean) and en.html (English).
+const en = document.documentElement.lang === 'en';
+const number = n => n.toLocaleString(en ? 'en-US' : 'ko-KR');
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
 // Colours and days match src/features/achievements/gemStages.ts in the app.
 const stages = [
-  {days: 0, name: '원석', color: '#8B95A1', on: '#191F28'},
-  {days: 3, name: '호박', color: '#FFA51F', on: '#191F28'},
-  {days: 7, name: '자수정', color: '#8A54D4', on: '#FFFFFF'},
-  {days: 30, name: '페리도트', color: '#B5E02E', on: '#191F28'},
-  {days: 60, name: '아쿠아마린', color: '#6CC5FA', on: '#191F28'},
-  {days: 100, name: '사파이어', color: '#2456D6', on: '#FFFFFF'},
-  {days: 180, name: '루비', color: '#D01F78', on: '#FFFFFF'},
-  {days: 365, name: '에메랄드', color: '#087F4F', on: '#FFFFFF'},
-  {days: 730, name: '알렉산드라이트', color: '#0E7C86', end: '#A8326E', on: '#FFFFFF'},
-  {days: 1000, name: '다이아몬드', color: '#E6F0F7', ground: '#191F28', on: '#FFFFFF'},
+  {days: 0, name: en ? 'Raw stone' : '원석', color: '#8B95A1', on: '#191F28'},
+  {days: 3, name: en ? 'Amber' : '호박', color: '#FFA51F', on: '#191F28'},
+  {days: 7, name: en ? 'Amethyst' : '자수정', color: '#8A54D4', on: '#FFFFFF'},
+  {days: 30, name: en ? 'Peridot' : '페리도트', color: '#B5E02E', on: '#191F28'},
+  {days: 60, name: en ? 'Aquamarine' : '아쿠아마린', color: '#6CC5FA', on: '#191F28'},
+  {days: 100, name: en ? 'Sapphire' : '사파이어', color: '#2456D6', on: '#FFFFFF'},
+  {days: 180, name: en ? 'Ruby' : '루비', color: '#D01F78', on: '#FFFFFF'},
+  {days: 365, name: en ? 'Emerald' : '에메랄드', color: '#087F4F', on: '#FFFFFF'},
+  {days: 730, name: en ? 'Alexandrite' : '알렉산드라이트', color: '#0E7C86', end: '#A8326E', on: '#FFFFFF'},
+  {days: 1000, name: en ? 'Diamond' : '다이아몬드', color: '#E6F0F7', ground: '#191F28', on: '#FFFFFF'},
 ];
 
 // The same cut and light as the gems in the app.
@@ -49,7 +52,12 @@ function gemSvg(stage, raw = stage.days === 0) {
 const line = $('#line'), hero = $('.hero'), flood = $('.flood'), heroGem = $('.heroGem');
 const order = [4, 6, 1, 7, 2, 3, 5].map(i => stages[i]);
 // Always two lines on a phone, broken at \n, so the page below never moves.
-const goals = {
+const goals = en ? {
+  'Exams': 'I will pass\nmy next exam',
+  'Career': 'I will land\nmy dream job',
+  'Confidence': 'I speak up\nwith confidence',
+  'Health': 'I will reach\nmy goal weight',
+} : {
   '시험': '나는 이번 시험에\n꼭 합격한다',
   '취업': '나는 올해 꼭\n취업에 성공한다',
   '자신감': '나는 떨려도\n당당하게 말한다',
@@ -69,7 +77,9 @@ function paint(stage) {
 }
 function showLine() {
   line.textContent = '';
-  line.className = 'line' + (sentence.length > 20 ? ' long' : sentence.length > 10 ? ' mid' : '') + (sentence.includes('\n') ? ' goal' : '');
+  // Latin letters are about half as wide as Korean ones.
+  const size = /[가-힣]/.test(sentence) ? sentence.length : sentence.length * .55;
+  line.className = 'line' + (size > 20 ? ' long' : size > 10 ? ' mid' : '') + (sentence.includes('\n') ? ' goal' : '');
   const hidden = document.createElement('span');
   hidden.setAttribute('aria-hidden', 'true');
   sentence.split(/( |\n)/).forEach(word => {
@@ -142,7 +152,7 @@ const pause = $('#pause');
 const setPlaying = on => {
   playing = on;
   pause.classList.toggle('off', !on);
-  pause.setAttribute('aria-label', on ? '움직임 멈추기' : '움직임 보기');
+  pause.setAttribute('aria-label', en ? (on ? 'Pause the motion' : 'Play the motion') : on ? '움직임 멈추기' : '움직임 보기');
 };
 pause.addEventListener('click', () => setPlaying(!playing));
 new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; }).observe(hero);
@@ -150,7 +160,13 @@ setPlaying(playing);
 play();
 
 /* Sentences, from src/content/suggestions.ts in the app */
-const topics = {
+const topics = en ? {
+  'Confidence': ['I believe in myself', 'I have the strength to do this', 'I speak my mind with confidence', 'I try even when I am afraid', 'I am stronger than yesterday'],
+  'Morning': ['Good things come to me today', 'I start this day in a good mood', 'I open the morning with a light heart', 'I am cheering for myself today', 'I look forward to a new day'],
+  'Habits': ['I take one step forward today', 'I keep going at my own pace', 'I keep my promises to myself', 'Small actions change me', 'I grow a little every day'],
+  'Self-care': ['I am enough just as I am', 'I can always begin again', 'I speak to myself with kindness', 'I do not compare myself to others', 'I am grateful for who I am today'],
+  'Work and study': ['I finish one thing at a time', 'I enjoy learning new things', 'I focus on the task in front of me', 'I am prepared and I will do well', 'My effort adds up every day'],
+} : {
   '자신감': ['나는 나를 믿는다', '나는 해낼 힘이 있다', '나는 내 생각을 당당하게 말한다', '나는 두려워도 한번 해 본다', '나는 어제보다 더 단단하다'],
   '아침': ['오늘 나에게 좋은 일이 찾아온다', '나는 오늘 하루를 기분 좋게 시작한다', '나는 가벼운 마음으로 아침을 연다', '오늘도 나는 나를 응원한다', '나는 새로운 하루가 기대된다'],
   '습관': ['나는 오늘도 한 걸음 나아간다', '나는 내 속도로 꾸준히 간다', '나는 나와의 약속을 지킨다', '작은 실천이 나를 바꾼다', '나는 매일 조금씩 성장한다'],
@@ -177,7 +193,7 @@ $('#use').addEventListener('click', () => {
   scrollTo({top: 0});
   pause.focus({preventScroll: true});
 });
-showTopic('습관');
+showTopic(en ? 'Habits' : '습관');
 count();
 
 /* Days to gems. The slider gives every stage the same width. */
@@ -187,14 +203,18 @@ const daysAt = v => {
   const i = Math.min(8, Math.floor(v / part));
   return Math.round(stages[i].days + (stages[i + 1].days - stages[i].days) * (v / part - i));
 };
+const plural = n => n === 1 ? 'day' : 'days';
 let shown = -1;
 function showDays() {
   const days = daysAt(+range.value);
   const i = stages.findLastIndex(s => s.days <= days);
   const s = stages[i], next = stages[i + 1];
-  $('#dayNo').textContent = days.toLocaleString('ko-KR');
-  range.setAttribute('aria-valuetext', `${days}일, ${s.name}`);
-  $('#next').textContent = next ? `${next.name}까지 ${(next.days - days).toLocaleString('ko-KR')}일` : '마지막 보석까지 모두 모았어요';
+  $('#dayNo').textContent = number(days);
+  if (en) $('#dayUnit').textContent = plural(days);
+  range.setAttribute('aria-valuetext', en ? `${days} ${plural(days)}, ${s.name}` : `${days}일, ${s.name}`);
+  const left = next && next.days - days;
+  $('#next').textContent = en ? (next ? `${number(left)} ${plural(left)} to ${next.name}` : 'You have collected every gem')
+    : next ? `${next.name}까지 ${number(left)}일` : '마지막 보석까지 모두 모았어요';
   if (i === shown) return;
   shown = i;
   $('#gemName').textContent = s.name;
@@ -203,7 +223,7 @@ function showDays() {
   stagesBox.style.setProperty('--on', s.on);
   $$('.row button').forEach((b, n) => b.setAttribute('aria-pressed', n === i));
 }
-$('.row').innerHTML = stages.map(s => `<button type="button">${gemSvg(s)}<span>${s.days ? s.days.toLocaleString('ko-KR') + '일' : '시작'}</span></button>`).join('');
+$('.row').innerHTML = stages.map(s => `<button type="button">${gemSvg(s)}<span>${en ? (s.days ? 'Day ' + number(s.days) : 'Start') : s.days ? number(s.days) + '일' : '시작'}</span></button>`).join('');
 $$('.row button').forEach((b, i) => { b.setAttribute('aria-label', stages[i].name); b.addEventListener('click', () => { range.value = Math.min(100, i * part + .05); showDays(); }); });
 range.value = 4 * part + .05;
 range.addEventListener('input', showDays);
@@ -303,8 +323,9 @@ $('#swap').addEventListener('click', () => {
   Composite.remove(engine.world, gone);
   pieces = pieces.filter(p => !p.gone);
   to.forEach((stage, i) => drop(stage, -40 - i * (swapped ? 70 : 14)));
-  $('#swap').textContent = swapped ? '원석으로 되돌리기' : '보석으로 바꾸기';
-  $('#boxNote').textContent = swapped ? `원석 ${raw.length}개가 보석 ${made.length}개로 바뀌었어요.` : `보석 ${made.length}개가 다시 원석 ${raw.length}개가 되었어요.`;
+  $('#swap').textContent = en ? (swapped ? 'Turn back into stones' : 'Turn into gems') : swapped ? '원석으로 되돌리기' : '보석으로 바꾸기';
+  $('#boxNote').textContent = en ? (swapped ? `${raw.length} raw stones became ${made.length} gems.` : `${made.length} gems became ${raw.length} raw stones again.`)
+    : swapped ? `원석 ${raw.length}개가 보석 ${made.length}개로 바뀌었어요.` : `보석 ${made.length}개가 다시 원석 ${raw.length}개가 되었어요.`;
   showBox(); wake();
 });
 const point = e => { const r = canvas.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
@@ -326,12 +347,17 @@ const release = () => { if (grab) { Composite.remove(engine.world, grab); grab =
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, release);
 
 /* Why: once in view, the harsh lines turn into kinder ones one by one */
-$('.turns').innerHTML = [
+$('.turns').innerHTML = (en ? [
+  ['Why am I always like this', 'I get a little better each day', '#6CC5FA'],
+  ['I will just fail again', 'I give it one more try', '#FFA51F'],
+  ['What could I even do', 'I start with what I can do', '#B5E02E'],
+  ['Today was a disaster', 'I begin again right now', '#FF8FC4'],
+] : [
   ['나는 왜 맨날 이럴까', '나는 조금씩 나아지고 있다', '#6CC5FA'],
   ['어차피 또 못 할 거야', '나는 일단 한번 해 본다', '#FFA51F'],
   ['내가 뭘 할 수 있겠어', '나는 할 수 있는 일부터 한다', '#B5E02E'],
   ['오늘도 망했다', '나는 지금 다시 시작한다', '#FF8FC4'],
-].map(([harsh, kind, c]) => `<li style="--c:${c}"><span>${harsh}</span><span>${kind}</span></li>`).join('');
+]).map(([harsh, kind, c]) => `<li style="--c:${c}"><span>${harsh}</span><span>${kind}</span></li>`).join('');
 // They go back once out of sight, so that they turn again on the next visit.
 let turning = [];
 new IntersectionObserver(([e]) => {
@@ -412,6 +438,11 @@ new IntersectionObserver(([e]) => {
   endSeen = e.isIntersecting;
   if (endSeen && !endFrame && !still.matches) { measure(); endFrame = requestAnimationFrame(shine); }
 }).observe(end);
+
+// The language menu closes like any other: a press elsewhere or the Escape key.
+const lang = $('.lang');
+addEventListener('pointerdown', e => { if (!lang.contains(e.target)) lang.open = false; });
+addEventListener('keydown', e => { if (e.key === 'Escape' && lang.open) { lang.open = false; lang.firstElementChild.focus(); } });
 
 const header = $('header');
 const headerView = new IntersectionObserver(([e]) => header.classList.toggle('over', e.isIntersecting), {rootMargin: '-64px 0px 0px'});

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Solidify, daily affirmations out loud</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Solidify is an iPhone app for reading your own affirmations aloud every day and collecting the days you practiced as gems.">
+<meta property="og:title" content="Solidify, build who you are, out loud">
+<meta property="og:description" content="Read your own affirmations aloud every day, and collect the days as gems.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://solidify-kr.github.io/en">
+<meta property="og:image" content="https://solidify-kr.github.io/img/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6CC5FA">
+<link rel="alternate" hreflang="ko" href="https://solidify-kr.github.io/">
+<link rel="alternate" hreflang="en" href="https://solidify-kr.github.io/en">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css?v=211a0f3">
+</head>
+<body>
+<header>
+  <a class="logo" href="#top" aria-label="Solidify, back to top"></a>
+  <nav aria-label="Main menu">
+    <a href="#why">Why</a><a href="#write">Affirmations</a><a href="#gems">Gems</a><a href="#record">Progress</a><a href="#plaza">Plaza</a>
+  </nav>
+  <details class="lang">
+    <summary aria-label="Language, English">English</summary>
+    <div>
+      <a href="index.html" lang="ko" hreflang="ko">한국어</a>
+      <a href="en.html" lang="en" hreflang="en" aria-current="page">English</a>
+    </div>
+  </details>
+  <a class="get" href="https://apps.apple.com/us/app/solidify/id6849424621">Get the app</a>
+</header>
+
+<main>
+<section id="top" class="hero">
+  <div class="flood" aria-hidden="true"></div>
+  <div class="heroGem" aria-hidden="true"></div>
+  <div class="heroText">
+    <h1>Build who you are, out loud</h1>
+    <p id="line" class="line">I will pass my next exam</p>
+    <div class="say" aria-hidden="true">
+      <span class="checks"><i></i><i></i><i></i></span>
+      <span>Demo of reading aloud</span>
+    </div>
+    <div class="goals" role="group" aria-label="What you want to achieve"></div>
+    <div class="acts">
+      <a class="btn" href="https://apps.apple.com/us/app/solidify/id6849424621">Get it on the App Store</a>
+      <button id="pause" type="button" aria-label="Pause the motion"><i></i></button>
+    </div>
+  </div>
+  <div class="heroFoot">
+    <p>In the app, read your sentence aloud and Solidify counts and records it.<br><span class="small">Free, for iPhone, iOS 17.0 or later</span></p>
+  </div>
+</section>
+
+<section id="why" class="why">
+  <div class="wrap two">
+    <div>
+      <h2>What did you<br>say to yourself<br>today?</h2>
+      <p>We tell ourselves things we would never say to a friend.</p>
+    </div>
+    <div>
+      <p class="hint">What if you said this instead?</p>
+      <ul class="turns"></ul>
+    </div>
+  </div>
+  <div class="wrap choose">
+    <h2>Change how you talk<br>to yourself, today</h2>
+    <p>An affirmation is something good you say to yourself.<br>It doesn’t have to be grand.</p>
+  </div>
+</section>
+
+<section class="proof">
+  <div class="wrap">
+    <div class="two">
+      <div>
+        <h2>53 and 80,<br>one phrase <br class="wide">apart</h2>
+        <p>Harvard researchers asked 113 people to sing. Their average scores differed this much, depending on what they said right before.</p>
+      </div>
+      <ul class="scores">
+        <li style="--n:53"><p>Said “I am anxious”</p><b>53</b><i></i></li>
+        <li style="--n:80"><p>Said “I am excited”</p><b>80</b><i></i></li>
+      </ul>
+    </div>
+    <div class="fact"><b>Athletes practice self-talk too</b>Across 32 studies, talking to yourself helped improve performance in sport.</div>
+    <p class="small">These are results of each study, not effects of Solidify. Results vary from person to person.<br>Brooks (2014), Hatzigeorgiadis et al. (2011)</p>
+  </div>
+</section>
+
+<section class="aloud">
+  <div class="wrap">
+    <div class="two">
+      <div>
+        <h2>Read it aloud,<br>remember more</h2>
+        <p>University of Waterloo researchers had people learn words in four ways. The further down this list, the better they remembered.</p>
+      </div>
+      <ol class="ways">
+        <li>Reading silently</li>
+        <li>Hearing someone else</li>
+        <li>Hearing your own recording</li>
+        <li>Reading aloud</li>
+      </ol>
+    </div>
+    <div class="soSay">
+      <p>So say it every day,<br>in your own voice</p>
+      <a class="btn quiet" href="#write">Pick a sentence</a>
+    </div>
+    <p class="small">A memory experiment with words, not an effect of Solidify. Forrin &amp; MacLeod (2018)</p>
+  </div>
+</section>
+
+<section id="write" class="write">
+  <div class="wrap two">
+    <div>
+      <h2>Write your own,<br>or pick one</h2>
+      <label for="mine">My affirmation</label>
+      <textarea id="mine" rows="2" maxlength="40" placeholder="I …">I take one step forward today</textarea>
+      <p class="small"><span id="count"></span>/40</p>
+      <button id="use" class="btn" type="button">See it with my words</button>
+    </div>
+    <div>
+      <div class="tabs" role="group" aria-label="Topics"></div>
+      <ul class="picks"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="gems" class="stages">
+  <div class="wrap">
+    <h2>Every day adds up<br>to a gem</h2>
+    <div class="now">
+      <div class="stageGem" aria-hidden="true"></div>
+      <div>
+        <p class="days"><output id="dayNo" for="day">60</output><span id="dayUnit">days</span></p>
+        <p class="gemName" id="gemName"></p>
+        <p id="next"></p>
+      </div>
+    </div>
+    <label for="day">Slide to change the days you practiced</label>
+    <input id="day" type="range" min="0" max="100" value="46" step="0.1">
+    <div class="row" role="group" aria-label="Gem stages"></div>
+    <p>When your gem changes, the app takes on its color.</p>
+  </div>
+</section>
+
+<section class="box">
+  <div class="wrap two">
+    <div>
+      <h2>One raw stone<br>for each day</h2>
+      <p>Turn the stones you collect into gems. If you change your mind, turn them back into stones.</p>
+      <div class="acts">
+        <button id="swap" class="btn" type="button">Turn into gems</button>
+      </div>
+      <p id="boxNote" class="small" role="status">Drag the stones in the gem box.</p>
+    </div>
+    <div class="case">
+      <p class="small">Practiced so far</p>
+      <p class="caseDays">745 days</p>
+      <canvas id="canvas" role="img" aria-label="A gem box piled with raw stones and gems"></canvas>
+      <p id="held" class="held"></p>
+    </div>
+  </div>
+</section>
+
+<section id="record" class="record">
+  <div class="wrap two">
+    <div>
+      <h2>Miss a day,<br>keep every day<br>you practiced</h2>
+      <p>Look back on the days you spoke and see how many times you have read each sentence. Even when a streak ends, your days never go down.</p>
+    </div>
+    <div class="phone"><img src="img/journey-en.webp" width="780" height="1424" loading="lazy" alt="The Progress screen. 66 days practiced, with a dot on each day of practice in the December calendar."></div>
+  </div>
+</section>
+
+<section id="plaza" class="plaza">
+  <div class="wrap two flip">
+    <div>
+      <h2>Meet the words<br>others live by</h2>
+      <p>In the Plaza, see who reached a goal today and share a sentence of your own. You can hide your name and your days.</p>
+      <p class="small">Names and sentences shown are examples.</p>
+    </div>
+    <div class="phone"><img src="img/plaza-en.webp" width="780" height="1424" loading="lazy" alt="The Shared tab in the Plaza, showing affirmations people have posted beside their gems."></div>
+  </div>
+</section>
+
+<section class="safe">
+  <div class="wrap">
+    <h2>Your voice is never kept</h2>
+    <ul>
+      <li><b>No recordings are saved</b>Your voice is only used to check that you read the sentence.</li>
+      <li><b>Processed on your iPhone</b>Your voice is never sent to a server.</li>
+      <li><b>Your sentences stay with you</b>They are kept on your iPhone. Only the ones you share in the Plaza are stored on our server.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap two">
+    <h2>Questions</h2>
+    <div>
+      <details open><summary>Is it free?</summary><p>Yes. You can get it for free on the App Store.</p></details>
+      <details><summary>Which devices does it work on?</summary><p>iPhones with iOS 17.0 or later.</p></details>
+      <details><summary>Do I need an account?</summary><p>Yes. Sign in with Apple, Google or Kakao.</p></details>
+      <details><summary>Can I use it in English?</summary><p>Yes. Both the app and its speech recognition work in English and Korean.</p></details>
+      <details><summary>What happens to my records if I delete my account?</summary><p>Your account and its records on the server are deleted and cannot be restored. You can delete your account under Settings in the app.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="endGems" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2>Start with one<br>sentence today</h2>
+    <a class="btn" href="https://apps.apple.com/us/app/solidify/id6849424621">Get it on the App Store</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span class="logo" role="img" aria-label="Solidify"></span>
+  <nav aria-label="Policies and support">
+    <a href="privacy.html" hreflang="ko">Privacy (Korean)</a>
+    <a href="terms.html" hreflang="ko">Terms (Korean)</a>
+    <a href="support.html" hreflang="ko">Support (Korean)</a>
+  </nav>
+  <p class="small">App Store and iPhone are trademarks of Apple Inc.</p>
+</footer>
+<script src="matter.min.js?v=211a0f3"></script>
+<script src="app.js?v=211a0f3"></script>
+</body>
+</html>
